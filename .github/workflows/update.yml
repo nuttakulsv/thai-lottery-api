@@ -1,0 +1,51 @@
+name: Update and publish
+on:
+  schedule:
+    # Draw days, 14:37 to 17:57 Bangkok time. The minutes avoid GitHub's rush at :00.
+    - cron: '37,47,57 7 1,2,15,16,17,30,31 * *'
+    - cron: '7,17,27,37,47,57 8-10 1,2,15,16,17,30,31 * *'
+    # Every evening, for late results, moved draws and corrections.
+    - cron: '23 13 * * *'
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: 'update-${{ github.ref }}', cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    outputs: { publish: '${{ steps.save.outputs.publish }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Ask the lottery office for new results
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: node scripts/update.js
+      - run: npm test
+      - id: save
+        if: github.event_name != 'pull_request'
+        run: |
+          git add site/api
+          if git diff --cached --quiet; then
+            [ "$GITHUB_EVENT_NAME" = schedule ] || echo publish=yes >> "$GITHUB_OUTPUT"
+          else
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Results up to $(node -p "require('./site/api/latest.json').date")"
+            git push
+            echo publish=yes >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.save.outputs.publish == 'yes'
+        with: { path: site }
+  publish:
+    needs: update
+    if: needs.update.outputs.publish == 'yes'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

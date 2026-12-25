@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ตรวจหวย ผลสลากกินแบ่งรัฐบาล และ API ฟรี</title>
+<meta name="description" content="ตรวจสลากกินแบ่งรัฐบาลทีละหลายใบ ดูผลย้อนหลังถึงปี 2553 และดึงผลเป็น JSON ได้ฟรี ไม่ต้องสมัคร ไม่มีโฆษณา">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="ตรวจหวย ผลสลากกินแบ่งรัฐบาล และ API ฟรี">
+<meta property="og:description" content="ตรวจทีละหลายใบ ดูผลย้อนหลังถึงปี 2553 ไม่มีโฆษณา">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%2314305c'/><text x='16' y='22' font-size='16' font-weight='700' text-anchor='middle' fill='white' font-family='sans-serif'>00</text></svg>">
+<link rel="preload" href="fonts/BaiJamjuree-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#check">ข้ามไปที่ช่องตรวจเลข</a>
+<header>
+  <p class="brand">ผลสลากกินแบ่งรัฐบาล</p>
+  <nav aria-label="เมนู"><a href="#history">เลขนี้เคยออกไหม</a><a href="#api">API</a><a href="https://github.com/nuttakulsv/thai-lottery-api">GitHub</a></nav>
+</header>
+<main>
+  <section class="top" aria-labelledby="title">
+    <div class="sheet">
+      <div class="pick">
+        <button type="button" id="older" disabled aria-label="งวดก่อนหน้า">‹</button>
+        <label class="sr" for="draw">เลือกงวด</label>
+        <select id="draw" name="draw" autocomplete="off"><option>กำลังโหลด…</option></select>
+        <button type="button" id="newer" disabled aria-label="งวดถัดไป">›</button>
+      </div>
+      <h1 id="title">รางวัลที่ 1</h1>
+      <p class="first" id="first" aria-live="polite">&nbsp;</p>
+      <dl class="short" id="short"></dl>
+    </div>
+    <form id="check" novalidate>
+      <label for="tickets">ตรวจสลากของคุณ</label>
+      <p id="hint">ใส่เลข 6 หลัก บรรทัดละใบ วางมาทีเดียวหลายใบได้</p>
+      <textarea id="tickets" name="tickets" rows="4" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="hint" placeholder="เช่น 012345…"></textarea>
+      <button class="go" id="go" disabled>ตรวจงวดนี้</button>
+      <div id="result" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section aria-labelledby="all-title">
+    <h2 id="all-title">ทุกรางวัลของงวดนี้</h2>
+    <div id="all"></div>
+    <p class="note" id="source"></p>
+  </section>
+
+  <section id="history" aria-labelledby="history-title">
+    <h2 id="history-title">เลขนี้เคยออกไหม</h2>
+    <p>ใส่ 2 หลัก 3 หลัก หรือ 6 หลัก แล้วดูว่าเคยออกงวดไหน ค้นจากเลขท้าย 2 ตัว เลขหน้าและเลขท้าย 3 ตัว และรางวัลที่ 1</p>
+    <label class="sr" for="past">เลขที่ต้องการค้น</label>
+    <input id="past" name="past" inputmode="numeric" maxlength="6" autocomplete="off" spellcheck="false" placeholder="เช่น 59…">
+    <div id="past-result" aria-live="polite"></div>
+    <p class="note">ทุกงวดสุ่มใหม่หมด เลขที่เคยออกบ่อยไม่ได้มีโอกาสออกมากกว่าเลขอื่น</p>
+  </section>
+
+  <section id="api" aria-labelledby="api-title">
+    <h2 id="api-title">เอาผลไปใช้ในเว็บหรือบอตของคุณ</h2>
+    <p>เรียกได้จากทุกที่ ไม่ต้องมีคีย์ ไม่ต้องตั้งเซิร์ฟเวอร์</p>
+    <table>
+      <tbody>
+        <tr><td><a href="api/latest.json" translate="no">/api/latest.json</a></td><td>งวดล่าสุด ครบทุกรางวัล</td></tr>
+        <tr><td><a href="api/draws.json" translate="no">/api/draws.json</a></td><td>ทุกงวด เฉพาะรางวัลที่ 1 เลข 3 ตัว และ 2 ตัว</td></tr>
+        <tr><td><a id="api-draw" href="api/latest.json" translate="no">/api/draws/2026-12-17.json</a></td><td>งวดที่เลือกอยู่ ครบทุกรางวัล</td></tr>
+      </tbody>
+    </table>
+    <pre translate="no"><code>import { getLatest, checkTicket }
+  from 'https://nuttakulsv.github.io/thai-lottery-api/lottery.js'
+
+const draw = await getLatest()
+checkTicket('012345', draw).total</code></pre>
+  </section>
+</main>
+<footer>
+  <p>โครงการนี้ไม่ใช่ของสำนักงานสลากกินแบ่งรัฐบาล ก่อนขึ้นเงินหรือทิ้งสลาก ตรวจกับ <a href="https://www.glo.or.th/">glo.or.th</a> อีกครั้ง ผลที่นี่เป็นของสลากหกหลัก (L6) ไม่รวมสลาก N3</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

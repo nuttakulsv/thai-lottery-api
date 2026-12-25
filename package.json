@@ -1,0 +1,17 @@
+{
+  "name": "thai-lottery-api",
+  "version": "1.0.0",
+  "description": "Thai government lottery results as static JSON, plus a ticket checker. No key, no server.",
+  "type": "module",
+  "main": "site/lottery.js",
+  "types": "site/lottery.d.ts",
+  "files": ["site/lottery.js", "site/lottery.d.ts"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "update": "node scripts/update.js",
+    "dev": "python3 -m http.server 4173 --directory site"
+  },
+  "repository": "github:nuttakulsv/thai-lottery-api",
+  "license": "MIT"
+}
