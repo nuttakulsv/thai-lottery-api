@@ -16,18 +16,18 @@ curl https://nuttakulsv.github.io/thai-lottery-api/api/latest.json
 | `/draws.json` | Every draw: first prize, 3-digit and 2-digit numbers |
 | `/draws/2026-12-17.json` | One draw, all prizes |
 
-```js
+```ts
 import { getLatest, checkTicket } from 'https://nuttakulsv.github.io/thai-lottery-api/lottery.js'
 
 checkTicket('482747', await getLatest()).total
 ```
 
-That import works in browsers and Deno. For Node: `npm i github:nuttakulsv/thai-lottery-api` (not on npm yet).
+That import works in browsers and Deno. For Node and TypeScript, with types included: `npm i github:nuttakulsv/thai-lottery-api` (not on npm yet).
 
 ## Why another one
 
 - **The official API serves rehearsal data.** On 25 December 2026, a day with no draw, it answered that first prize was `123456` and the two-digit prize was `199`. Every draw here is checked before it is published. If it fails, the previous one stays.
-- **Checked against the official sheets.** First to fifth prize and the first-prize neighbours of all 401 draws match the lottery office's PDFs, number for number. Run `scripts/verify-pdf.js` to repeat it. The 2- and 3-digit numbers come from the official API.
+- **Checked against the official sheets.** First to fifth prize and the first-prize neighbours of all 401 draws match the lottery office's PDFs, number for number. Run `scripts/verify-pdf.ts` to repeat it. The 2- and 3-digit numbers come from the official API.
 - **No guessed dates.** Draws move for holidays, so the updater asks about every day.
 - **Nothing to keep running.** Static files on GitHub Pages, refreshed by GitHub Actions.
 

@@ -22,7 +22,9 @@ jobs:
         with: { node-version: 24 }
       - name: Ask the lottery office for new results
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: node scripts/update.js
+        run: node scripts/update.ts
+      - run: npm ci
+      - run: npm run check
       - run: npm test
       - id: save
         if: github.event_name != 'pull_request'

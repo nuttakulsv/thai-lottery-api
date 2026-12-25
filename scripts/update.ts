@@ -1,15 +1,17 @@
-// node scripts/update.js                        check every day since the latest draw
-// node scripts/update.js 2015-09-01 2015-09-16  fetch specific dates
+// node scripts/update.ts                        check every day since the latest draw
+// node scripts/update.ts 2015-09-01 2015-09-16  fetch specific dates
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
-import { parseDraw, problems, tooEarly } from './draw.js'
+import type { Draw } from '../src/lottery.ts'
+import { parseDraw, problems, tooEarly, type RawDraw } from './draw.ts'
 
 const API = new URL('../site/api/', import.meta.url)
 const DRAWS = new URL('draws/', API)
+const message = (err: unknown) => err instanceof Error ? err.message : String(err)
 const DAY = 86_400_000
-const iso = ms => new Date(ms).toISOString().slice(0, 10)
-const json = data => JSON.stringify(data, null, 1) + '\n'
+const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+const json = (data: unknown) => JSON.stringify(data, null, 1) + '\n'
 
-async function fetchRaw(date, tries = 3) {
+async function fetchRaw(date: string, tries = 3): Promise<RawDraw | null> {
   const [year, month, day] = date.split('-')
   try {
     const res = await fetch('https://www.glo.or.th/api/checking/getLotteryResult', {
@@ -19,11 +21,11 @@ async function fetchRaw(date, tries = 3) {
       signal: AbortSignal.timeout(20_000),
     })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const body = await res.json()
+    const body = await res.json() as { statusCode?: number; response?: { result?: RawDraw } | null }
     if (body.statusCode !== 200) throw new Error(`API status ${body.statusCode}`)
     return body.response?.result ?? null
   } catch (err) {
-    if (tries <= 1) throw new Error(`${date}: ${err.message}`)
+    if (tries <= 1) throw new Error(`${date}: ${message(err)}`)
     await new Promise(r => setTimeout(r, 2000))
     return fetchRaw(date, tries - 1)
   }
@@ -31,6 +33,7 @@ async function fetchRaw(date, tries = 3) {
 
 await mkdir(DRAWS, { recursive: true })
 const saved = async () => (await readdir(DRAWS)).filter(f => f.endsWith('.json')).map(f => f.slice(0, 10)).sort()
+const load = async (date: string): Promise<Draw> => JSON.parse(await readFile(new URL(`${date}.json`, DRAWS), 'utf8'))
 
 let dates = process.argv.slice(2)
 if (!dates.length) {
@@ -42,14 +45,14 @@ if (!dates.length) {
   for (let t = Date.parse(latest); t <= today; t += DAY) dates.push(iso(t))
 }
 
-const known = new Map() // numbers already published, to catch an old result served under a new date
-for (const d of await saved()) known.set(JSON.stringify(JSON.parse(await readFile(new URL(`${d}.json`, DRAWS), 'utf8')).numbers), d)
+const known = new Map<string, string>() // numbers already published, to catch an old result served under a new date
+for (const d of await saved()) known.set(JSON.stringify((await load(d)).numbers), d)
 
 const queue = dates.filter(d => !tooEarly(d))
-const failed = []
+const failed: string[] = []
 let changed = 0
 await Promise.all(Array.from({ length: 4 }, async () => {
-  for (let date; (date = queue.shift());) {
+  for (let date: string | undefined; (date = queue.shift());) {
     try {
       const raw = await fetchRaw(date)
       if (!raw) continue
@@ -65,11 +68,11 @@ await Promise.all(Array.from({ length: 4 }, async () => {
         changed++
         console.log(`save ${date}: ${draw.numbers.first[0]}`)
       }
-    } catch (err) { failed.push(err.message) }
+    } catch (err) { failed.push(message(err)) }
   }
 }))
 
-const all = await Promise.all((await saved()).reverse().map(async d => JSON.parse(await readFile(new URL(`${d}.json`, DRAWS), 'utf8'))))
+const all = await Promise.all((await saved()).reverse().map(load))
 if (!all.length) throw new Error('No valid draws, nothing written.')
 await writeFile(new URL('latest.json', API), json(all[0]))
 await writeFile(new URL('draws.json', API), '[\n' + all.map(({ date, numbers: n }) =>

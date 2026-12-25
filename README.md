@@ -31,7 +31,7 @@ curl https://nuttakulsv.github.io/thai-lottery-api/api/latest.json
 ผลหวยหาไม่ยาก แต่ให้ถูกทุกงวดยากกว่าที่คิด
 
 - **API ทางการมีข้อมูลซ้อมปนอยู่** วันที่ 25 ธ.ค. 2569 `getLatestLottery` ของสำนักงานสลากฯ ตอบว่ารางวัลที่ 1 คือ `123456` และเลขท้าย 2 ตัวคือ `199` ทั้งที่วันนั้นไม่มีหวยออก ใครดึงไปแสดงตรง ๆ ก็ขึ้นผลผิด ที่นี่ตรวจทุกงวดก่อนเผยแพร่ ถ้าไม่ผ่าน งวดเดิมจะยังอยู่
-- **ตรวจกับใบตรวจผลรางวัลทางการแล้ว** รางวัลที่ 1 ถึง 5 และรางวัลข้างเคียงของทั้ง 401 งวด ตรงกับ PDF ของสำนักงานสลากฯ ทุกเลข รันซ้ำเองได้ด้วย `scripts/verify-pdf.js` เลขหน้าและเลขท้ายมาจาก API ทางการ
+- **ตรวจกับใบตรวจผลรางวัลทางการแล้ว** รางวัลที่ 1 ถึง 5 และรางวัลข้างเคียงของทั้ง 401 งวด ตรงกับ PDF ของสำนักงานสลากฯ ทุกเลข รันซ้ำเองได้ด้วย `scripts/verify-pdf.ts` เลขหน้าและเลขท้ายมาจาก API ทางการ
 - **ไม่เดาวันออก** หวยเลื่อนเป็นวันที่ 2, 17, 30 หรือ 31 ได้ ระบบจึงถามทีละวัน
 - **ไม่มีเซิร์ฟเวอร์ให้ล่ม** ผลเป็นไฟล์ JSON บน GitHub Pages มี GitHub Actions คอยอัปเดต
 
@@ -47,7 +47,7 @@ curl https://nuttakulsv.github.io/thai-lottery-api/api/latest.json
 
 ## ตรวจสลากในโค้ด
 
-```js
+```ts
 import { getLatest, checkTicket } from 'https://nuttakulsv.github.io/thai-lottery-api/lottery.js'
 
 const draw = await getLatest()
@@ -57,7 +57,7 @@ result.total   // 4000
 result.wins    // [{ prize: 'back3', name: 'เลขท้าย 3 ตัว', number: '747', amount: 4000 }]
 ```
 
-import จากลิงก์แบบนี้ใช้ได้ในเบราว์เซอร์และ Deno ถ้าใช้ Node ให้ติดตั้งก่อน (ยังไม่ได้ขึ้น npm)
+import จากลิงก์แบบนี้ใช้ได้ในเบราว์เซอร์และ Deno ถ้าใช้ Node หรือ TypeScript ให้ติดตั้งก่อน มี type ครบ (ยังไม่ได้ขึ้น npm)
 
 ```bash
 npm i github:nuttakulsv/thai-lottery-api
@@ -80,6 +80,7 @@ npm i github:nuttakulsv/thai-lottery-api
 Fork แล้วเปิด Pages กับ Actions (Settings → Pages → GitHub Actions) ก็ได้ API ของตัวเอง อัปเดตเองทุกงวด ไม่มีค่าใช้จ่ายสำหรับ repo สาธารณะ
 
 ```bash
+npm i
 npm run dev      # เปิดเว็บที่ localhost:4173
 npm test
 npm run update   # ถามผลใหม่

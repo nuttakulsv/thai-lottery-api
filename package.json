@@ -5,13 +5,31 @@
   "type": "module",
   "main": "site/lottery.js",
   "types": "site/lottery.d.ts",
-  "files": ["site/lottery.js", "site/lottery.d.ts"],
-  "engines": { "node": ">=20" },
+  "files": [
+    "site/lottery.js",
+    "site/lottery.d.ts"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test": "node --test test/*.test.js",
-    "update": "node scripts/update.js",
-    "dev": "python3 -m http.server 4173 --directory site"
+    "build": "tsc",
+    "prepare": "tsc",
+    "check": "tsc -p tsconfig.check.json",
+    "test": "node --test test/*.test.ts",
+    "update": "node scripts/update.ts",
+    "dev": "tsc && python3 -m http.server 4173 --directory site"
   },
   "repository": "github:nuttakulsv/thai-lottery-api",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./site/lottery.d.ts",
+      "default": "./site/lottery.js"
+    }
+  }
 }
